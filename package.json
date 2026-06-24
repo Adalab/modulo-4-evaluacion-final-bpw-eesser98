@@ -1,0 +1,30 @@
+{
+  "name": "servidor-recetas",
+  "version": "0.0.1",
+  "description": "Servidor Express que implementa un API de recetas",
+  "keywords": [
+    "expressjs",
+    "mysql",
+    "cors"
+  ],
+  "homepage": "https://github.com/Adalab/modulo-4-evaluacion-final-bpw-eesser98#readme",
+  "bugs": {
+    "url": "https://github.com/Adalab/modulo-4-evaluacion-final-bpw-eesser98/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Adalab/modulo-4-evaluacion-final-bpw-eesser98.git"
+  },
+  "license": "MIT",
+  "author": "Emma Esser Díaz",
+  "type": "commonjs",
+  "main": "src/index.js",
+  "scripts": {
+   "start": "node src/index.js",
+   "dev": "node --watch src/index.js",
+   "test": "echo \"Error: no test specified\" && exit 1"
+ },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
