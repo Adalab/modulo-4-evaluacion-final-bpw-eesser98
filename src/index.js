@@ -47,7 +47,7 @@ server.get('/', (req, res) => {
   res.send('ok');
 });
 
-// GET  /api/recetas
+// GET  /api/recetas -> listar todas las recetas
 server.get('/api/recetas', async (req, res) => {
   const nombre = req.query.nombre || '';
 
@@ -74,17 +74,116 @@ server.get('/api/recetas', async (req, res) => {
   res.json(resultados);
 });
 
-// GET  /api/recetas/:id
+// GET /api/recetas/:id -> obtener una receta concreta
 server.get('/api/recetas/:id', async (req, res) => {
-  res.json({});
+  const id = req.params.id;
+
+  const conexion = await getConexion();
+
+  const query = `
+    SELECT *
+    FROM recetas
+    WHERE id_receta = ?;
+  `;
+
+  const [resultado] = await conexion.query(query, [id]);
+
+  await conexion.end();
+
+  res.json(resultado[0]);
 });
 
-// POST  /api/recetas
-server.post('/api/recetas/:id', async (req, res) => {
-  console.log(req.body);
+// POST /api/recetas -> crear recetas
+server.post('/api/recetas', async (req, res) => {
+  const {
+    nombre,
+    instrucciones,
+    tiempo_preparacion,
+    dificultad,
+    id_categoria,
+  } = req.body;
 
-  res.json({ success: true });
+  const conexion = await getConexion();
+
+  const query = `
+    INSERT INTO recetas
+    (nombre, instrucciones, tiempo_preparacion, dificultad, id_categoria)
+    VALUES (?, ?, ?, ?, ?);
+  `;
+
+  const [resultado] = await conexion.query(query, [
+    nombre,
+    instrucciones,
+    tiempo_preparacion,
+    dificultad,
+    id_categoria,
+  ]);
+
+  await conexion.end();
+
+  res.json({
+    success: true,
+    id: resultado.insertId,
+  });
 });
 
-// PUT  /api/recetas/:id
-// DELETE  /api/recetas/:id
+// PUT /api/recetas/:id -> modificar una receta
+server.put('/api/recetas/:id', async (req, res) => {
+  const id = req.params.id;
+
+  const {
+    nombre,
+    instrucciones,
+    tiempo_preparacion,
+    dificultad,
+    id_categoria,
+  } = req.body;
+
+  const conexion = await getConexion();
+
+  const query = `
+    UPDATE recetas
+    SET
+      nombre = ?,
+      instrucciones = ?,
+      tiempo_preparacion = ?,
+      dificultad = ?,
+      id_categoria = ?
+    WHERE id_receta = ?;
+  `;
+
+  await conexion.query(query, [
+    nombre,
+    instrucciones,
+    tiempo_preparacion,
+    dificultad,
+    id_categoria,
+    id,
+  ]);
+
+  await conexion.end();
+
+  res.json({
+    success: true,
+  });
+});
+
+// DELETE /api/recetas/:id -> eliminar una receta
+server.delete('/api/recetas/:id', async (req, res) => {
+  const id = req.params.id;
+
+  const conexion = await getConexion();
+
+  const query = `
+    DELETE FROM recetas
+    WHERE id_receta = ?;
+  `;
+
+  await conexion.query(query, [id]);
+
+  await conexion.end();
+
+  res.json({
+    success: true,
+  });
+});
